@@ -69,6 +69,13 @@
   .row{display:grid;grid-template-columns:minmax(120px,190px) 1fr 44px;gap:10px;align-items:center;margin-bottom:9px;font-size:.88rem}
   .row .meter{margin:0;height:8px}
   .row em{font-style:normal;color:var(--muted);text-align:right}
+  .share{background:var(--blue-soft);border-radius:14px;padding:22px;margin-top:8px;display:grid;gap:10px}
+  .share h4{color:var(--blue-dark);font-size:1.1rem}
+  .share p{color:var(--muted);font-size:.92rem}
+  .share input{font:inherit;padding:13px 14px;border:2px solid var(--line);border-radius:10px;background:#fff;width:100%}
+  .share input:focus{outline:none;border-color:var(--blue)}
+  .btn.wa{background:#25d366;color:#05301a}
+  .btn.wa:hover{background:#1fb858;box-shadow:0 8px 18px rgba(37,211,102,.35)}
   .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
   .note{margin-top:22px;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
   footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 18px 30px}
@@ -103,6 +110,12 @@
     <p class="lead">Estas são as áreas em que seus interesses mais aparecem. Use como ponto de partida para explorar, não como veredito.</p>
     <div class="top" id="top"></div>
     <div class="others" id="others"></div>
+    <div class="share">
+      <h4>Receba orientação sobre seu resultado</h4>
+      <p>Envie seu perfil por WhatsApp e converse sobre os próximos passos.</p>
+      <input type="text" id="nome" placeholder="Seu nome (opcional)" maxlength="60" autocomplete="name">
+      <button class="btn wa" id="wa">Enviar meu resultado no WhatsApp</button>
+    </div>
     <div class="actions">
       <button class="btn" id="retry">Refazer o teste</button>
       <button class="btn ghost" id="print">Salvar / imprimir resultado</button>
@@ -195,6 +208,7 @@ function finish(){
   const max=2*5, min=2*1;
   const ranked=Object.keys(score).map(k=>({k,pct:Math.round((score[k]-min)/(max-min)*100)})).sort((a,b)=>b.pct-a.pct);
 
+  lastRanked=ranked;
   const top=$("top");top.innerHTML="";
   ranked.slice(0,3).forEach((r,i)=>{
     const A=AREAS[r.k], el=document.createElement("div");
@@ -215,6 +229,21 @@ function finish(){
   show("result");
   setTimeout(()=>document.querySelectorAll("#result .meter i").forEach(i=>i.style.width=i.dataset.w+"%"),150);
 }
+
+/* ============ WHATSAPP ============ */
+/* Número com código do país (55) + DDD (42) + número. Altere aqui se precisar. */
+const WHATSAPP_NUMBER = "5542991140578";
+let lastRanked = [];
+
+$("wa").onclick=()=>{
+  const nome=$("nome").value.trim();
+  const linhas=lastRanked.slice(0,3).map((r,i)=>`${i+1}º ${AREAS[r.k].nome} (${r.pct}%)`);
+  const cursos=AREAS[lastRanked[0].k].cursos.slice(0,3).join(", ");
+  const msg=`Olá! ${nome?"Sou "+nome+" e ":""}fiz o teste vocacional.\n\n`+
+    `Minhas áreas com maior afinidade:\n${linhas.join("\n")}\n\n`+
+    `Tenho interesse em saber mais sobre cursos como: ${cursos}.`;
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
+};
 
 $("start").onclick=start;
 $("retry").onclick=()=>show("intro");
