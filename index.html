@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teste Vocacional | Descubra sua área</title>
-<meta name="description" content="Responda 20 perguntas rápidas e descubra as áreas e cursos com mais a ver com você.">
+<meta name="description" content="Escolha as atividades que combinam com você em 24 blocos e descubra suas 8 áreas de preferência profissional e os cursos com mais afinidade.">
 <style>
   /* Para ajustar a identidade visual, basta mexer nestas cores */
   :root{
@@ -39,17 +39,19 @@
   .progress{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:10px}
   .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--accent));transition:width .4s}
   .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:26px}
-  .q{margin-bottom:26px;min-height:64px}
+  .q{margin-bottom:8px;min-height:64px;display:flex;align-items:center;gap:14px}
+  .letter{flex:none;width:46px;height:46px;border-radius:50%;background:var(--blue-dark);color:var(--accent);display:grid;place-items:center;font-size:1.3rem;font-weight:800}
+  .sub{color:var(--muted);font-size:.92rem;margin-bottom:20px}
   .scale{display:grid;gap:10px}
   .opt{display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;font:inherit;color:var(--text);transition:.15s}
   .opt b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:.9rem}
   .opt:hover,.opt:focus-visible{border-color:var(--blue);background:var(--blue-soft);outline:none;transform:translateX(4px)}
   .opt.sel{border-color:var(--blue);background:var(--blue);color:#fff}
   .opt.sel b{background:var(--accent);color:#2a1d00}
-  .nav{margin-top:22px;display:flex;justify-content:space-between;align-items:center}
+  .nav{margin-top:22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
   .back{background:none;border:0;color:var(--blue);font:inherit;font-weight:600;cursor:pointer;padding:8px 0}
   .back:disabled{opacity:.3;cursor:default}
-  .hint{font-size:.8rem;color:var(--muted)}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:14px}
 
   .top{display:grid;gap:18px;margin:26px 0}
   .area{border:2px solid var(--line);border-radius:14px;padding:22px;position:relative;overflow:hidden}
@@ -78,8 +80,9 @@
   .btn.wa:hover{background:#1fb858;box-shadow:0 8px 18px rgba(37,211,102,.35)}
   .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
   .note{margin-top:22px;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+  .empty{border:2px dashed var(--line);border-radius:14px;padding:22px;color:var(--muted);margin:26px 0}
   footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 18px 30px}
-  @media(max-width:520px){.card{padding:24px 18px}.row{grid-template-columns:100px 1fr 40px}}
+  @media(max-width:520px){.card{padding:24px 18px}.row{grid-template-columns:100px 1fr 40px}.nav .btn{padding:14px 20px}}
   @media print{header,.actions,footer{display:none}body{background:#fff}.card{box-shadow:none}}
 </style>
 </head>
@@ -90,27 +93,29 @@
   <!-- Tela inicial -->
   <section id="intro" class="card">
     <h1>Qual área combina mais com você?</h1>
-    <p class="lead">Responda 20 afirmações rápidas sobre o que você gosta de fazer. No final, mostramos as áreas e os cursos com maior afinidade com o seu perfil.</p>
-    <div class="pills"><span class="pill">⏱ 3 minutos</span><span class="pill">20 perguntas</span><span class="pill">Resultado na hora</span><span class="pill">Sem cadastro</span></div>
+    <p class="lead">O teste tem 24 blocos de atividades. Em cada bloco, marque uma ou mais atividades que você faz, gosta de fazer ou poderia estar fazendo. Se nenhuma combinar com você, é só passar para o próximo. No final, mostramos suas 8 áreas de preferência e os cursos com mais afinidade.</p>
+    <div class="pills"><span class="pill">⏱ 5 minutos</span><span class="pill">24 blocos</span><span class="pill">8 áreas profissionais</span><span class="pill">Sem cadastro</span></div>
     <button class="btn" id="start">Começar o teste</button>
   </section>
 
-  <!-- Perguntas -->
+  <!-- Blocos de atividades -->
   <section id="quiz" class="card hidden">
     <div class="progress"><i id="bar"></i></div>
     <div class="meta"><span id="count"></span><span id="pctTxt"></span></div>
-    <h2 class="q" id="qtext"></h2>
+    <h2 class="q"><span class="letter" id="letter"></span><span>Quais destas atividades têm a ver com você?</span></h2>
+    <p class="sub">Marque uma ou mais. Se nenhuma combinar, siga em frente sem marcar.</p>
     <div class="scale" id="scale"></div>
-    <div class="nav"><button class="back" id="back">← Voltar</button><span class="hint">Dica: use as teclas 1 a 5</span></div>
+    <div class="nav"><button class="back" id="back">← Voltar</button><button class="btn" id="next">Continuar →</button></div>
+    <p class="hint">Dica: use as teclas numéricas para marcar e Enter para continuar</p>
   </section>
 
   <!-- Resultado -->
   <section id="result" class="card hidden">
     <h1>Seu perfil vocacional</h1>
-    <p class="lead">Estas são as áreas em que seus interesses mais aparecem. Use como ponto de partida para explorar, não como veredito.</p>
+    <p class="lead" id="resLead">Estas são as áreas em que suas preferências mais aparecem. Use como ponto de partida para explorar, não como veredito.</p>
     <div class="top" id="top"></div>
     <div class="others" id="others"></div>
-    <div class="share">
+    <div class="share" id="shareBox">
       <h4>Receba orientação sobre seu resultado</h4>
       <p>Envie seu perfil por WhatsApp e converse sobre os próximos passos.</p>
       <input type="text" id="nome" placeholder="Seu nome (opcional)" maxlength="60" autocomplete="name">
@@ -121,108 +126,145 @@
       <button class="btn ghost" id="print">Salvar / imprimir resultado</button>
       <a class="btn link" href="https://www.unicesumar.edu.br/cursos/" target="_blank" rel="noopener" style="text-decoration:none">Ver todos os cursos</a>
     </div>
-    <p class="note">Este teste é uma ferramenta de autoconhecimento inspirada em modelos de interesses profissionais, como o modelo RIASEC de John Holland. Ele não substitui a orientação de um profissional de orientação vocacional ou psicologia.</p>
+    <p class="note">Este teste é uma ferramenta de autoconhecimento baseada na técnica de Preferências Profissionais (M. Elci Spaccaquerche, 2000), usada no material “Foca na Carreira”. As áreas aqui apresentadas não são as únicas opções de profissão e ele não substitui a orientação de um profissional de orientação vocacional ou psicologia. Se ainda estiver indeciso, converse com psicólogos, professores e/ou pedagogos.</p>
   </section>
 </main>
 <footer>Projeto educativo independente. Links de cursos direcionam ao site da UniCesumar.</footer>
 
 <script>
 /* ============ DADOS ============ */
+/* As 8 áreas de preferência profissional (a chave é o número da área) */
 const AREAS = {
-  tecnologia:{nome:"Tecnologia",slug:"tecnologia",desc:"Você curte lógica, sistemas e criar soluções digitais para problemas reais.",cursos:["Análise e Desenvolvimento de Sistemas","Ciência da Computação","Ciência de Dados","Redes de Computadores"]},
-  saude:{nome:"Saúde e Bem-Estar",slug:"saude-e-bem-estar",desc:"Você se interessa por cuidar de pessoas, entender o corpo e promover qualidade de vida.",cursos:["Medicina","Enfermagem","Psicologia","Biomedicina","Fisioterapia","Educação Física"]},
-  gestao:{nome:"Gestão e Negócios",slug:"gestao-e-negocios",desc:"Você tem perfil para liderar, organizar recursos e transformar ideias em resultados.",cursos:["Administração","Ciências Contábeis","Gestão de Recursos Humanos","Gestão Financeira"]},
-  educacao:{nome:"Educação",slug:"educacao",desc:"Você gosta de explicar, orientar e fazer diferença no desenvolvimento de outras pessoas.",cursos:["Pedagogia","Letras","Psicopedagogia","Matemática"]},
-  comunicacao:{nome:"Comunicação",slug:"comunicacao",desc:"Você se expressa bem, gosta de contar histórias e de se conectar com públicos diferentes.",cursos:["Publicidade e Propaganda","Jornalismo","Marketing Digital","Produção Audiovisual"]},
-  design:{nome:"Artes e Design",slug:"artes-e-design",desc:"Você pensa de forma criativa e valoriza estética, originalidade e expressão visual.",cursos:["Design Gráfico","Design de Interiores","Design de Moda","Fotografia"]},
-  engenharia:{nome:"Engenharias e Arquitetura",slug:"engenharias-e-arquitetura",desc:"Você gosta de projetar, calcular e construir coisas que funcionam na prática.",cursos:["Engenharia Civil","Engenharia de Produção","Engenharia Elétrica","Arquitetura e Urbanismo"]},
-  juridico:{nome:"Jurídico e Segurança",slug:"juridico-e-seguranca",desc:"Você valoriza justiça, regras claras e a proteção de pessoas e organizações.",cursos:["Direito","Segurança do Trabalho","Segurança Pública"]},
-  agrarias:{nome:"Agrárias e Meio Ambiente",slug:"agrarias-e-meio-ambiente",desc:"Você se conecta com natureza, animais e produção sustentável.",cursos:["Agronomia","Medicina Veterinária","Engenharia Ambiental","Zootecnia"]},
-  alimentos:{nome:"Alimentos e Bebidas",slug:"alimentos-e-bebidas",desc:"Você se interessa por sabores, processos de produção e nutrição.",cursos:["Gastronomia","Nutrição","Tecnologia em Alimentos"]}
+  1:{nome:"A Natureza e seus Recursos",desc:"Você se identifica com o mundo natural: fauna, flora, solo, recursos hídricos e minerais. Costuma preferir trabalhos práticos e ao ar livre.",cursos:["Engenharia Ambiental","Biologia","Agronomia","Agronegócio","Medicina Veterinária","Zootecnia","Geografia","Geologia","Oceanografia"]},
+  2:{nome:"Empresas, Negócios e Organizações",desc:"Você gosta de planejar, organizar e dirigir pessoas, setores ou instituições, buscando eficiência e qualidade nas relações comerciais e humanas.",cursos:["Administração","Gestão de RH","Ciências Contábeis","Economia","Comércio Exterior","Marketing","Logística","Negócios Imobiliários","Hotelaria"]},
+  3:{nome:"Indústria, Cálculos e Engenharias",desc:"Você gosta de matemática e das ciências exatas e de aplicar conhecimento tecnológico em máquinas, produção e atividades práticas.",cursos:["Engenharia Civil","Engenharia Elétrica","Engenharia Mecânica","Engenharia de Produção","Ciência da Computação","Análise e Desenvolvimento de Sistemas","Engenharia de Software","Matemática","Física"]},
+  4:{nome:"As Artes e Comunicações Sociais",desc:"Você é criativo e se expressa bem: tem facilidade com criação artística e comunicação oral, escrita, visual ou gráfica.",cursos:["Design Gráfico","Artes Visuais","Jornalismo","Publicidade e Propaganda","Fotografia","Música","Rádio e TV","Design de Interiores","Arquitetura e Urbanismo","Design de Moda"]},
+  5:{nome:"A Saúde e Relações de Ajuda",desc:"Você se interessa por promover a saúde física e mental de outras pessoas, com afinidade pelas áreas biológicas e humanas.",cursos:["Medicina","Psicologia","Enfermagem","Fisioterapia","Nutrição","Odontologia","Biomedicina","Fonoaudiologia","Farmácia","Estética e Cosmética"]},
+  6:{nome:"Questões Sociais, Educação e Pesquisa",desc:"Você gosta de ler, aprender e transmitir conhecimento, com interesse nas áreas humanas e sociais e curiosidade para pesquisar o porquê das coisas.",cursos:["Direito","Letras","Pedagogia","Economia","Teologia","Relações Internacionais","Serviço Social","Ciências Sociais","Filosofia","Sociologia"]},
+  7:{nome:"Esportes",desc:"Você gosta de atividades físicas, de participar de campeonatos e tem disciplina para treinos. Pode atuar como técnico, preparador ou profissional do esporte.",cursos:["Educação Física","Gestão Desportiva e de Lazer","Ciências do Esporte","Fisioterapia","Nutrição","Psicologia do Esporte"]},
+  8:{nome:"Segurança Pública e Carreiras Militares",desc:"Você se sente atraído por situações desafiadoras, valoriza a ordem social e a hierarquia e tem perfil de liderança para o comando.",cursos:["Marinha","Aeronáutica","Exército","Polícia Científica","Carreira Militar","Direito","Perito","Segurança Pública"]}
 };
 
-/* 2 perguntas por área (a = chave da área) */
-const QUESTIONS = [
-  {t:"Gosto de entender como aplicativos, sites e sistemas funcionam por dentro.",a:"tecnologia"},
-  {t:"Me sinto bem ajudando alguém que está passando por um problema de saúde.",a:"saude"},
-  {t:"Gosto de planejar, organizar equipes e tomar decisões para atingir metas.",a:"gestao"},
-  {t:"Tenho paciência para explicar um assunto até a outra pessoa entender.",a:"educacao"},
-  {t:"Gosto de criar textos, vídeos ou publicações para compartilhar ideias.",a:"comunicacao"},
-  {t:"Presto atenção em cores, formas e detalhes visuais de tudo ao meu redor.",a:"design"},
-  {t:"Gosto de resolver problemas com números, medidas e cálculos.",a:"engenharia"},
-  {t:"Me interesso por leis, direitos e por debater o que é justo.",a:"juridico"},
-  {t:"Me sinto bem em contato com plantas, animais ou ambientes naturais.",a:"agrarias"},
-  {t:"Tenho curiosidade sobre como os alimentos são preparados e o que fazem pelo corpo.",a:"alimentos"},
-  {t:"Prefiro resolver desafios usando lógica, automação ou programação.",a:"tecnologia"},
-  {t:"Tenho interesse em saber como o corpo e a mente humana funcionam.",a:"saude"},
-  {t:"Gosto de pensar em como um negócio pode crescer e dar mais lucro.",a:"gestao"},
-  {t:"Me realizo quando vejo alguém aprendendo algo novo graças a mim.",a:"educacao"},
-  {t:"Gosto de falar em público, entrevistar pessoas ou convencer com boas ideias.",a:"comunicacao"},
-  {t:"Gosto de desenhar, montar projetos criativos ou decorar espaços.",a:"design"},
-  {t:"Me interessa saber como pontes, prédios, máquinas ou circuitos são construídos.",a:"engenharia"},
-  {t:"Tenho senso de responsabilidade e gosto de proteger pessoas e regras.",a:"juridico"},
-  {t:"Me preocupo com sustentabilidade e com o futuro do meio ambiente.",a:"agrarias"},
-  {t:"Gosto de cozinhar, testar receitas ou criar combinações de sabores.",a:"alimentos"}
+/* 24 blocos. Cada atividade é [número da área, texto]. O número nunca aparece para a pessoa. */
+const BLOCOS = [
+  {l:"A",a:[[4,"Lidar com fotografias e/ou vídeos"],[1,"Lidar com plantas"],[5,"Lidar diretamente com pessoas"],[3,"Lidar com aparelhos eletrônicos"]]},
+  {l:"B",a:[[1,"Lidar com tratores e máquinas rurais"],[7,"Saber competir"],[8,"Cumprir e executar leis"],[2,"Coordenar grupos"],[6,"Analisar fatos e situações"]]},
+  {l:"C",a:[[1,"Conhecer solos e minerais"],[5,"Conhecer anatomia e fisiologia humana"],[6,"Conhecer diferentes culturas"],[8,"Conhecer as causas de um crime"]]},
+  {l:"D",a:[[1,"Conhecer mais sobre oceanos e mares"],[8,"Conhecer técnicas de salvamento e sobrevivência"],[6,"Conhecer mais sobre as relações políticas das nações do mundo"],[5,"Conhecer as causas de uma doença"],[2,"Entender sobre investimentos da bolsa de valores e mercado de ações"]]},
+  {l:"E",a:[[6,"Conhecer leis"],[7,"Conhecer mais sobre diferentes esportes"],[3,"Entender o mecanismo de máquinas em geral"],[1,"Investigar sobre cultivos agrícolas e pastagem"],[2,"Influenciar os outros"]]},
+  {l:"F",a:[[1,"Desenvolver projetos de sustentabilidade"],[6,"Desenvolver projetos educacionais e culturais"],[4,"Desenvolver um projeto artístico"],[3,"Desenvolver páginas na internet"],[2,"Desenvolver projetos para uma empresa"]]},
+  {l:"G",a:[[3,"Desenvolver games para computador"],[5,"Desenvolver projetos de saúde"],[1,"Realizar atividades em contato com o meio ambiente"],[2,"Organizar tarefas, pessoas e situações"],[4,"Planejar e decorar ambientes e espaços físicos"]]},
+  {l:"H",a:[[4,"Assistir a filmes e séries em geral"],[5,"Assistir a programas médicos e de saúde"],[8,"Assistir a programas investigativos"],[3,"Assistir a vídeos tecnológicos"]]},
+  {l:"I",a:[[2,"Assistir a noticiários"],[5,"Assistir a uma operação cirúrgica"],[7,"Assistir a programas de esportes em geral"],[1,"Assistir a programas sobre plantas e animais"]]},
+  {l:"J",a:[[5,"Pesquisar em laboratórios"],[1,"Pesquisar a genética de plantas e animais"],[3,"Pesquisar sobre os avanços tecnológicos"],[6,"Pesquisar assuntos sociais e políticos"],[7,"Conhecer mais sobre suplementação alimentar para atletas"]]},
+  {l:"K",a:[[6,"Contar e/ou conhecer histórias"],[5,"Manipular remédios"],[1,"Pensar em soluções sobre o aquecimento global"],[2,"Organizar festas e eventos"],[4,"Fazer danças e coreografias"]]},
+  {l:"L",a:[[4,"Aprender técnicas de desenho"],[3,"Aprender mais sobre física"],[6,"Aprender línguas estrangeiras"],[5,"Fazer curativos"],[1,"Organizar passeios ecológicos"]]},
+  {l:"M",a:[[3,"Aprender mais sobre química"],[7,"Praticar atividades físicas"],[4,"Estudar música, canto e/ou instrumentos musicais"],[6,"Ler e/ou escrever em geral"],[8,"Preocupar-se com a segurança das pessoas"]]},
+  {l:"N",a:[[1,"Proteger o meio ambiente"],[5,"Demonstrar interesse pelo bem-estar das pessoas"],[7,"Conhecer regulamentos esportivos"],[6,"Defender ideias e ideais"],[8,"Conviver com situações desafiadoras"]]},
+  {l:"O",a:[[1,"Cuidar dos animais"],[7,"Promover estilos de vida saudáveis"],[4,"Criar textos em geral"],[6,"Ensinar os outros"],[2,"Analisar o gráfico de produção de uma empresa"]]},
+  {l:"P",a:[[4,"Criar posts publicitários"],[3,"Criar aplicativos e desenvolver programas"],[5,"Analisar o comportamento humano"],[8,"Ter disciplina e respeitar hierarquia"],[7,"Treinar times de campeonatos esportivos"]]},
+  {l:"Q",a:[[8,"Participar de equipes de resgate"],[3,"Fazer projetos de construções"],[2,"Estar na liderança"],[4,"Atuar de maneira artística"],[7,"Jogar futebol, basquete, vôlei e/ou outros esportes"]]},
+  {l:"R",a:[[7,"Jogar esportes/jogos eletrônicos"],[3,"Montar e/ou desmontar motores"],[8,"Enfrentar tarefas perigosas"],[2,"Falar em público"]]},
+  {l:"S",a:[[8,"Fazer concurso público para segurança pública"],[3,"Fazer cálculos"],[6,"Fazer pesquisas científicas"],[7,"Participar de jogos e campeonatos esportivos"]]},
+  {l:"T",a:[[1,"Trabalhar no campo, fazenda e ao ar livre"],[3,"Trabalhar em construções"],[5,"Trabalhar em consultórios"],[6,"Trabalhar em escolas e universidades"]]},
+  {l:"U",a:[[7,"Trabalhar em academias"],[8,"Trabalhar na polícia"],[4,"Trabalhar em estúdios, galerias de artes e museus"],[3,"Trabalhar em indústrias (junto à máquina)"],[2,"Trabalhar na área gastronômica"]]},
+  {l:"V",a:[[2,"Trabalhar com vendas"],[4,"Trabalhar em agências de publicidade"],[7,"Trabalhar com danças e/ou lutas esportivas"],[8,"Trabalhar na marinha"],[5,"Trabalhar com saúde bucal (boca, dentes etc.)"]]},
+  {l:"W",a:[[8,"Trabalhar na aeronáutica"],[7,"Trabalhar em clubes esportivos"],[4,"Trabalhar com teatro, TV, cinema e/ou YouTube"],[2,"Trabalhar em escritórios"],[6,"Trabalhar com crianças"]]},
+  {l:"X",a:[[2,"Trabalhar em hotéis e resorts"],[4,"Trabalhar com moda"],[8,"Trabalhar no exército"],[5,"Trabalhar em hospitais, UTIs, urgência e emergência"]]}
 ];
 
-const OPTIONS = ["Não tem nada a ver comigo","Tenho pouco interesse","Mais ou menos","Combina bastante comigo","Tem tudo a ver comigo"];
+/* Cada área aparece em exatamente 14 atividades, então a soma bruta é comparável entre as áreas */
+const MAX_POR_AREA = 14;
 
 /* ============ LÓGICA ============ */
 const $ = id => document.getElementById(id);
-let order, idx, answers;
+let idx, answers; /* answers[i] = lista com os índices das atividades marcadas no bloco i */
 
-function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function show(id){["intro","quiz","result"].forEach(s=>$(s).classList.toggle("hidden",s!==id));window.scrollTo({top:0,behavior:"smooth"})}
 
-function start(){order=shuffle(QUESTIONS.map((_,i)=>i));idx=0;answers={};show("quiz");render()}
+function start(){idx=0;answers=BLOCOS.map(()=>[]);show("quiz");render()}
 
 function render(){
-  const q=QUESTIONS[order[idx]], total=order.length;
-  $("count").textContent=`Pergunta ${idx+1} de ${total}`;
+  const b=BLOCOS[idx], total=BLOCOS.length;
+  $("count").textContent=`Bloco ${idx+1} de ${total}`;
   $("pctTxt").textContent=Math.round(idx/total*100)+"%";
   $("bar").style.width=(idx/total*100)+"%";
-  $("qtext").textContent=q.t;
+  $("letter").textContent=b.l;
   $("back").disabled=idx===0;
   const sc=$("scale"); sc.innerHTML="";
-  OPTIONS.forEach((label,i)=>{
-    const b=document.createElement("button");
-    b.className="opt"+(answers[order[idx]]===i+1?" sel":"");
-    b.innerHTML=`<b>${i+1}</b><span>${label}</span>`;
-    b.onclick=()=>answer(i+1,b);
-    sc.appendChild(b);
+  b.a.forEach(([,texto],i)=>{
+    const o=document.createElement("button");
+    o.type="button";
+    o.className="opt";
+    o.innerHTML=`<b>${i+1}</b><span>${texto}</span>`;
+    o.setAttribute("aria-pressed","false");
+    o.dataset.n=i+1;
+    o.onclick=()=>toggle(i,o);
+    sc.appendChild(o);
+    if(answers[idx].includes(i)) mark(o,true);
   });
+  updateNext();
   $("quiz").style.animation="none";void $("quiz").offsetWidth;$("quiz").style.animation="in .35s ease";
 }
 
-function answer(v,btn){
-  answers[order[idx]]=v;
-  document.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
-  btn.classList.add("sel");
-  setTimeout(()=>{ if(idx<order.length-1){idx++;render()} else finish() },260);
+function mark(o,on){
+  o.classList.toggle("sel",on);
+  o.setAttribute("aria-pressed",on);
+  o.querySelector("b").textContent=on?"✓":o.dataset.n;
 }
+
+function toggle(i,o){
+  const sel=answers[idx], p=sel.indexOf(i);
+  if(p>-1) sel.splice(p,1); else sel.push(i);
+  mark(o,p===-1);
+  updateNext();
+}
+
+function updateNext(){
+  const ultimo=idx===BLOCOS.length-1, algum=answers[idx].length>0;
+  $("next").textContent=ultimo?"Ver meu resultado":(algum?"Continuar →":"Nenhuma destas, continuar →");
+}
+
+function next(){ if(idx<BLOCOS.length-1){idx++;render()} else finish() }
+function prev(){ if(idx>0){idx--;render()} }
 
 function finish(){
   $("bar").style.width="100%";
-  const score={};Object.keys(AREAS).forEach(k=>score[k]=0);
-  QUESTIONS.forEach((q,i)=>score[q.a]+=answers[i]||0);
-  const max=2*5, min=2*1;
-  const ranked=Object.keys(score).map(k=>({k,pct:Math.round((score[k]-min)/(max-min)*100)})).sort((a,b)=>b.pct-a.pct);
+  const score={1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0};
+  let marcadas=0;
+  BLOCOS.forEach((b,bi)=>answers[bi].forEach(i=>{score[b.a[i][0]]++;marcadas++}));
+  const ranked=Object.keys(score).map(k=>({k:+k,score:score[k],pct:Math.round(score[k]/MAX_POR_AREA*100)}))
+    .sort((a,b)=>b.score-a.score||a.k-b.k);
 
   lastRanked=ranked;
-  const top=$("top");top.innerHTML="";
+  const top=$("top"), oth=$("others");
+  top.innerHTML="";oth.innerHTML="";
+
+  if(marcadas===0){
+    $("resLead").textContent="Para calcular seu perfil, precisamos de pelo menos uma atividade marcada.";
+    top.innerHTML=`<div class="empty">Você não marcou nenhuma atividade. Refaça o teste e marque as que têm a ver com você.</div>`;
+    $("shareBox").classList.add("hidden");
+    show("result");
+    return;
+  }
+  $("shareBox").classList.remove("hidden");
+
+  let lead="Estas são as áreas em que suas preferências mais aparecem. Use como ponto de partida para explorar, não como veredito.";
+  if(ranked[2].score===ranked[3].score) lead+=" Houve empate na terceira posição, veja a lista completa logo abaixo.";
+  $("resLead").textContent=lead;
+
   ranked.slice(0,3).forEach((r,i)=>{
     const A=AREAS[r.k], el=document.createElement("div");
     el.className="area"+(i===0?" first":"");
     el.innerHTML=`<div class="rank">${i===0?"★ Maior afinidade":(i+1)+"º lugar"}</div>
       <h3>${A.nome}</h3><p class="desc">${A.desc}</p>
       <div class="meter"><i data-w="${r.pct}"></i></div>
-      <div class="pct">${r.pct}% de afinidade</div>
+      <div class="pct">${r.pct}% de afinidade · ${r.score} de ${MAX_POR_AREA} atividades</div>
       <div class="courses">${A.cursos.map(c=>`<span>${c}</span>`).join("")}</div>
-      <a href="https://www.unicesumar.edu.br/cursos/?area=${A.slug}" target="_blank" rel="noopener">Ver cursos de ${A.nome} →</a>`;
+      <a href="https://www.unicesumar.edu.br/cursos/" target="_blank" rel="noopener">Ver cursos na UniCesumar →</a>`;
     top.appendChild(el);
   });
 
-  const oth=$("others");
   oth.innerHTML="<h4>Demais áreas</h4>"+ranked.slice(3).map(r=>
     `<div class="row"><span>${AREAS[r.k].nome}</span><div class="meter"><i data-w="${r.pct}"></i></div><em>${r.pct}%</em></div>`).join("");
 
@@ -246,14 +288,17 @@ $("wa").onclick=()=>{
 };
 
 $("start").onclick=start;
+$("next").onclick=next;
 $("retry").onclick=()=>show("intro");
 $("print").onclick=()=>window.print();
-$("back").onclick=()=>{if(idx>0){idx--;render()}};
+$("back").onclick=prev;
 document.addEventListener("keydown",e=>{
   if($("quiz").classList.contains("hidden"))return;
-  const n=parseInt(e.key,10);
-  if(n>=1&&n<=5)document.querySelectorAll(".opt")[n-1].click();
-  if(e.key==="ArrowLeft"&&idx>0){idx--;render()}
+  const n=parseInt(e.key,10), opts=document.querySelectorAll(".opt");
+  if(n>=1&&n<=opts.length)opts[n-1].click();
+  /* Enter em um botão já dispara o clique nativo; aqui só tratamos o Enter solto */
+  if(e.key==="Enter"&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();next()}
+  if(e.key==="ArrowLeft")prev();
 });
 </script>
 </body>
